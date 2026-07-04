@@ -7,6 +7,8 @@ app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///movies.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
+
+
 class Movie(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(100), nullable=False)
@@ -16,8 +18,10 @@ class Movie(db.Model):
     rating = db.Column(db.Float, nullable=False)
     watched = db.Column(db.Boolean, default=False)
 
+
 with app.app_context():
     db.create_all()
+
 
 @app.route("/movies", methods=["POST"])
 def add_movie():
@@ -31,9 +35,16 @@ def add_movie():
         rating=data["rating"]
     )
 
+    db.session.add(new_movie)
+    db.session.commit()
+
+    return jsonify({
+        "message": "Movie created successfully!"
+    }), 201
+
+
 @app.route("/movies", methods=["GET"])
 def get_movies():
-
     movies = Movie.query.all()
 
     movie_list = []
@@ -51,9 +62,50 @@ def get_movies():
 
     return jsonify(movie_list)
 
-    db.session.add(new_movie) 
+@app.route("/movies/<int:id>", methods=["PUT"])
+def update_movie(id):
+
+    movie = Movie.query.get(id)
+
+    if movie is None:
+        return jsonify({
+            "error": "Movie not found"
+        }), 404
+
+    data = request.get_json()
+
+    movie.title = data.get("title", movie.title)
+    movie.director = data.get("director", movie.director)
+    movie.genre = data.get("genre", movie.genre)
+    movie.year = data.get("year", movie.year)
+    movie.rating = data.get("rating", movie.rating)
+    movie.watched = data.get("watched", movie.watched)
+
     db.session.commit()
-    return "Movie object created!"
+
+    return jsonify({
+        "message": "Movie updated successfully!"
+    })
+
+
+@app.route("/movies/<int:id>", methods=["GET"])
+def get_movie(id):
+    movie = Movie.query.get(id)
+
+    if movie is None:
+        return jsonify({
+            "error": "Movie not found"
+        }), 404
+
+    return jsonify({
+        "id": movie.id,
+        "title": movie.title,
+        "director": movie.director,
+        "genre": movie.genre,
+        "year": movie.year,
+        "rating": movie.rating,
+        "watched": movie.watched
+    })
 
 
 if __name__ == "__main__":
