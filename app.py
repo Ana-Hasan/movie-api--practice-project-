@@ -31,9 +31,30 @@ def add_movie():
         rating=data["rating"]
     )
 
+@app.route("/movies", methods=["GET"])
+def get_movies():
+
+    movies = Movie.query.all()
+
+    movie_list = []
+
+    for movie in movies:
+        movie_list.append({
+            "id": movie.id,
+            "title": movie.title,
+            "director": movie.director,
+            "genre": movie.genre,
+            "year": movie.year,
+            "rating": movie.rating,
+            "watched": movie.watched
+        })
+
+    return jsonify(movie_list)
+
     db.session.add(new_movie) 
     db.session.commit()
     return "Movie object created!"
+
 
 if __name__ == "__main__":
     app.run(debug=True)
