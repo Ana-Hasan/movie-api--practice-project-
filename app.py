@@ -87,6 +87,23 @@ def update_movie(id):
         "message": "Movie updated successfully!"
     })
 
+@app.route("/movies/<int:id>", methods=["DELETE"])
+def delete_movie(id):
+
+    movie = Movie.query.get(id)
+
+    if movie is None:
+        return jsonify({
+            "error": "Movie not found"
+        }), 404
+
+    db.session.delete(movie)
+    db.session.commit()
+
+    return jsonify({
+        "message": "Movie deleted successfully!"
+    })
+
 
 @app.route("/movies/<int:id>", methods=["GET"])
 def get_movie(id):
